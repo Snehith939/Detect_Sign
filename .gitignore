@@ -1,0 +1,45 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.egg
+*.egg-info/
+dist/
+build/
+.eggs/
+.env
+.venv/
+venv/
+ENV/
+
+# Jupyter Notebooks
+.ipynb_checkpoints/
+
+# Large dataset / binary files
+MP_Data/
+Raw_Dataset/
+Logs/
+*.zip
+*.tar.gz
+
+# Model weights (large binary files - optional: keep action_best.h5)
+action.h5
+
+# Training history & analysis (auto-generated)
+training_history.json
+analysis_results.txt
+eval_results.txt
+
+# WLASL dataset JSON (large, 12MB)
+WLASL_v0.3.json
+
+# NumPy arrays (auto-generated)
+# actions.npy  <- keep this, it's tiny and needed
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
