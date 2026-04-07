@@ -1,0 +1,441 @@
+﻿Total pages: 41
+
+============================================================
+PAGE 27
+============================================================
+[Block] x0=106.4 y0=731.6 x1=311.5 y1=756.1
+                                                                             17 
+ 
+
+---
+[Block] x0=540.0 y0=274.5 x1=543.0 y1=287.8
+ 
+
+---
+[Block] x0=106.4 y0=298.0 x1=380.7 y1=311.3
+                                        Figure 4.2.3 Usecase Diagram 
+
+---
+[Block] x0=106.4 y0=323.7 x1=109.4 y1=337.0
+ 
+
+---
+[Block] x0=63.9 y0=349.9 x1=273.3 y1=365.3
+            4.3.4 Architecture Diagram 
+
+---
+[Block] x0=106.4 y0=378.0 x1=541.3 y1=439.4
+Architecture diagram shows the high-level structure of the system and how modules are 
+connected. For this project, it includes data sources, acquisition scripts, dataset storage, 
+model training components, saved model artifacts, and the realtime inference layer. It 
+gives an overall view of how the complete sign language recognition system is organized. 
+
+---
+[Block] x0=106.4 y0=451.7 x1=390.5 y1=465.1
+                                          Figure 4.2.4 Architecture Diagram 
+
+---
+[Block] x0=540.0 y0=633.4 x1=543.0 y1=646.7
+ 
+
+---
+[Block] x0=106.4 y0=656.5 x1=109.4 y1=669.7
+ 
+
+---
+[Block] x0=106.4 y0=682.8 x1=109.9 y1=698.2
+ 
+
+---
+
+============================================================
+PAGE 28
+============================================================
+[Block] x0=106.4 y0=731.6 x1=311.5 y1=756.1
+                                                                             18 
+ 
+
+---
+[Block] x0=106.4 y0=50.3 x1=109.9 y1=65.7
+ 
+
+---
+[Block] x0=106.4 y0=78.8 x1=235.7 y1=94.2
+4.4 Technology Stack 
+
+---
+[Block] x0=106.4 y0=106.7 x1=543.1 y1=199.4
+The project supports multiple data paths. The webcam path is useful when the developer 
+wants to create custom samples or work in a controlled environment. The WLASL path 
+enables selective download of desired glosses so that the project does not require the 
+complete large-scale dataset. The ASL Citizen path allows CSV-driven extraction of 
+relevant videos, which is useful for targeting specific words from a broader dataset 
+collection. 
+
+---
+[Block] x0=106.4 y0=209.0 x1=543.0 y1=285.9
+The distinction between Raw_Dataset and MP_Data is important. Raw_Dataset holds the 
+original files, while MP_Data contains processed 30-frame landmark sequences. This 
+separation has strong practical value because preprocessing can be done once and reused 
+many times. It also keeps model training focused on compact numerical features rather than 
+repeatedly reading the same raw media files. 
+
+---
+[Block] x0=106.4 y0=295.4 x1=543.1 y1=372.3
+The technology stack includes Python, MediaPipe, OpenCV, TensorFlow/Keras, NumPy, 
+scikit-learn, Pandas, and yt-dlp. Together, these tools support acquisition, preprocessing, 
+training, evaluation, and deployment. The stack is modern but still lightweight enough for 
+an academic project. It also provides a strong foundation for future experimentation with 
+larger vocabularies or more advanced models. 
+
+---
+[Block] x0=106.4 y0=381.8 x1=530.8 y1=442.6
+The repository indicates that the currently bundled trained artifact corresponds to five 
+classes, while the collection script supports a larger sign list. This means the technology 
+stack and data organization are already prepared for broader scaling, even though the 
+saved model snapshot in the repository represents a focused experiment. 
+
+---
+[Block] x0=106.4 y0=455.7 x1=109.9 y1=471.1
+ 
+
+---
+[Block] x0=206.9 y0=484.1 x1=442.6 y1=497.4
+Table 4.2 Dataset Sources Used in the Project 
+
+---
+[Block] x0=154.4 y0=504.5 x1=448.1 y1=517.8
+Dataset Path 
+Role in the Project 
+
+---
+[Block] x0=140.9 y0=531.2 x1=510.3 y1=544.4
+Webcam collection 
+Create custom sign examples directly through 
+
+---
+[Block] x0=357.0 y0=547.0 x1=440.9 y1=560.3
+OpenCV capture 
+
+---
+[Block] x0=119.1 y0=573.9 x1=528.0 y1=587.2
+WLASL selective download 
+Import required glosses without downloading the full 
+
+---
+[Block] x0=380.8 y0=589.7 x1=417.1 y1=603.0
+dataset 
+
+---
+[Block] x0=136.4 y0=616.6 x1=506.5 y1=629.9
+ASL Citizen filtering 
+Extract selected videos using CSV metadata 
+
+---
+[Block] x0=155.3 y0=643.5 x1=514.4 y1=656.8
+Raw_Dataset 
+Intermediate storage for raw images and videos 
+
+---
+[Block] x0=164.2 y0=670.4 x1=523.7 y1=683.7
+MP_Data 
+Processed keypoint sequences used for training and 
+
+---
+[Block] x0=372.4 y0=686.2 x1=425.3 y1=699.5
+evaluation 
+
+---
+
+============================================================
+PAGE 29
+============================================================
+[Block] x0=106.4 y0=731.6 x1=311.5 y1=756.1
+                                                                             19 
+ 
+
+---
+[Block] x0=106.4 y0=52.0 x1=108.9 y1=63.0
+ 
+
+---
+[Block] x0=225.7 y0=69.0 x1=423.6 y1=82.3
+Table 4.3 Technology Stack Summary 
+
+---
+[Block] x0=157.7 y0=89.4 x1=415.7 y1=102.7
+Technology 
+Usage 
+
+---
+[Block] x0=170.2 y0=116.1 x1=502.4 y1=129.4
+Python 
+Main language for the full project pipeline 
+
+---
+[Block] x0=140.9 y0=143.0 x1=484.6 y1=156.2
+MediaPipe Holistic 
+Pose and hand landmark extraction 
+
+---
+[Block] x0=165.9 y0=169.8 x1=496.1 y1=183.1
+OpenCV 
+Video input, visualization, and overlays 
+
+---
+[Block] x0=139.7 y0=196.5 x1=494.0 y1=209.8
+TensorFlow / Keras 
+Sequence model training and inference 
+
+---
+[Block] x0=169.0 y0=223.4 x1=504.3 y1=236.7
+NumPy 
+Sequence storage and numerical operations 
+
+---
+[Block] x0=159.4 y0=250.3 x1=503.4 y1=263.5
+Scikit-learn 
+Train-test split and class balancing support 
+
+---
+[Block] x0=170.2 y0=277.1 x1=483.6 y1=290.4
+Pandas 
+Metadata filtering for ASL Citizen 
+
+---
+[Block] x0=173.1 y0=304.0 x1=485.6 y1=317.3
+yt-dlp 
+Download selected WLASL videos 
+
+---
+[Block] x0=323.2 y0=333.1 x1=325.7 y1=344.1
+ 
+
+---
+[Block] x0=323.2 y0=352.1 x1=325.7 y1=363.1
+ 
+
+---
+[Block] x0=323.2 y0=371.0 x1=325.7 y1=382.1
+ 
+
+---
+[Block] x0=323.2 y0=390.0 x1=325.7 y1=401.0
+ 
+
+---
+[Block] x0=323.2 y0=409.0 x1=325.7 y1=420.0
+ 
+
+---
+[Block] x0=323.2 y0=427.9 x1=325.7 y1=439.0
+ 
+
+---
+[Block] x0=323.2 y0=446.9 x1=325.7 y1=457.9
+ 
+
+---
+[Block] x0=323.2 y0=465.9 x1=325.7 y1=476.9
+ 
+
+---
+[Block] x0=323.2 y0=484.8 x1=325.7 y1=495.9
+ 
+
+---
+[Block] x0=323.2 y0=503.8 x1=325.7 y1=514.8
+ 
+
+---
+[Block] x0=323.2 y0=522.5 x1=325.7 y1=533.5
+ 
+
+---
+[Block] x0=323.2 y0=541.5 x1=325.7 y1=552.5
+ 
+
+---
+[Block] x0=323.2 y0=560.4 x1=325.7 y1=571.5
+ 
+
+---
+[Block] x0=323.2 y0=579.4 x1=325.7 y1=590.5
+ 
+
+---
+[Block] x0=323.2 y0=598.4 x1=325.7 y1=609.4
+ 
+
+---
+[Block] x0=323.2 y0=617.3 x1=325.7 y1=628.4
+ 
+
+---
+[Block] x0=323.2 y0=636.3 x1=325.7 y1=647.3
+ 
+
+---
+[Block] x0=323.2 y0=655.3 x1=325.7 y1=666.3
+ 
+
+---
+[Block] x0=323.2 y0=674.2 x1=325.7 y1=685.3
+ 
+
+---
+[Block] x0=323.2 y0=693.2 x1=325.7 y1=704.2
+ 
+
+---
+
+============================================================
+PAGE 30
+============================================================
+[Block] x0=106.4 y0=731.6 x1=311.5 y1=756.1
+                                                                             20 
+ 
+
+---
+[Block] x0=106.4 y0=50.3 x1=342.1 y1=68.1
+                                   CHAPTER-5 
+
+---
+[Block] x0=78.0 y0=81.5 x1=419.4 y1=99.3
+                       IMPLEMENTATION & TESTING 
+
+---
+[Block] x0=106.4 y0=112.7 x1=226.5 y1=128.1
+5.1 Implementation 
+
+---
+[Block] x0=106.4 y0=140.6 x1=543.1 y1=233.3
+The implementation strategy of the project is script based, with each script focusing on one 
+distinct responsibility. This is a practical design because it lets the user run data collection, 
+preprocessing, training, or inference independently. The repository includes scripts for 
+environment validation, webcam data collection, external dataset download and filtering, 
+raw-media preprocessing, model training, model evaluation, dataset analysis, and live 
+prediction. 
+
+---
+[Block] x0=106.4 y0=242.8 x1=542.9 y1=319.7
+The collect_data.py script is responsible for recording custom sign examples. It provides a 
+menu of candidate signs, creates sequence folders for selected classes, reads frames from 
+the webcam, extracts landmarks, and saves them frame by frame into MP_Data. It also 
+draws status overlays to guide the user during recording. This script is central to building a 
+local dataset tailored to the projectÆs chosen vocabulary. 
+
+---
+[Block] x0=106.4 y0=329.2 x1=542.9 y1=422.0
+The process_dataset.py script provides the preprocessing bridge between raw media and 
+training-ready data. It reads video or image files from Raw_Dataset, standardizes them to 
+30-frame windows, extracts landmarks, and stores the resulting arrays in MP_Data. This 
+script makes it possible to use public datasets without changing the later training logic. Its 
+warning messages also provide a basic form of quality control when a video is empty or 
+too short. 
+
+---
+[Block] x0=106.4 y0=431.5 x1=543.2 y1=508.2
+The train_lstm.py script implements the model-development stage. It automatically detects 
+available classes from folder names, balances them, splits them into training and test sets, 
+augments the training side, constructs the Bidirectional LSTM model, and trains it using 
+checkpointing and learning-rate adaptation. This script is the core machine-learning 
+implementation of the project. 
+
+---
+[Block] x0=106.4 y0=517.9 x1=543.0 y1=594.6
+The predict_realtime.py script is the deployment implementation. It loads class labels and 
+a trained model, opens the webcam, extracts live pose and hand landmarks, fills a rolling 
+sequence buffer, runs inference at intervals, smooths the output, and updates the display. 
+Because the repository includes this script, the project demonstrates not just an offline 
+trained model but a deployed live recognition system. 
+
+---
+[Block] x0=106.4 y0=607.2 x1=109.4 y1=620.5
+ 
+
+---
+[Block] x0=106.4 y0=633.2 x1=109.4 y1=646.5
+ 
+
+---
+[Block] x0=106.4 y0=658.9 x1=109.4 y1=672.1
+ 
+
+---
+[Block] x0=106.4 y0=684.8 x1=109.4 y1=698.1
+ 
+
+---
+
+============================================================
+PAGE 31
+============================================================
+[Block] x0=106.4 y0=731.6 x1=311.5 y1=756.1
+                                                                             21 
+ 
+
+---
+[Block] x0=222.3 y0=50.0 x1=427.0 y1=63.3
+Table 5.1 Main Scripts and Their Roles 
+
+---
+[Block] x0=171.7 y0=70.4 x1=435.2 y1=83.7
+Script 
+Primary Role 
+
+---
+[Block] x0=147.9 y0=97.1 x1=479.3 y1=110.4
+verify_install.py 
+Validate dependency availability 
+
+---
+[Block] x0=150.8 y0=124.0 x1=478.1 y1=137.3
+collect_data.py 
+Capture webcam sign sequences 
+
+---
+[Block] x0=140.4 y0=150.9 x1=499.5 y1=164.2
+download_wlasl.py 
+Download selected WLASL gloss videos 
+
+---
+[Block] x0=139.5 y0=177.8 x1=479.3 y1=191.0
+filter_asl_citizen.py 
+Filter ASL Citizen clips by gloss 
+
+---
+[Block] x0=142.1 y0=204.7 x1=507.2 y1=217.9
+process_dataset.py 
+Convert raw media into landmark sequences 
+
+---
+[Block] x0=106.4 y0=231.3 x1=109.4 y1=244.6
+ 
+
+---
+[Block] x0=540.0 y0=501.8 x1=543.0 y1=515.1
+ 
+
+---
+[Block] x0=158.4 y0=525.1 x1=490.9 y1=538.4
+Figure 5.1 Realtime Output Mock Based on the Implemented UI 
+
+---
+[Block] x0=106.4 y0=548.2 x1=109.4 y1=561.5
+ 
+
+---
+[Block] x0=106.4 y0=574.1 x1=314.2 y1=589.5
+5.2 System Testing and Validation 
+
+---
+[Block] x0=106.4 y0=602.2 x1=542.9 y1=694.9
+Testing and validation in this project are distributed across several stages. The first stage is 
+dependency validation. The verify_install.py script checks the availability of major 
+packages such as OpenCV, MediaPipe, TensorFlow, and NumPy. This is an important 
+baseline test because missing dependencies would prevent every later stage from working 
+properly. Such a script is especially useful in academic environments where a project may 
+need to be run on different systems. 
+
+---

@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign Language Detection — Live Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg-0:       #080b14;
+      --bg-1:       #0d1120;
+      --bg-2:       #121828;
+      --bg-card:    rgba(255,255,255,0.04);
+      --border:     rgba(255,255,255,0.08);
+      --accent:     #6c63ff;
+      --accent2:    #00d4aa;
+      --accent3:    #ff6b6b;
+      --text-1:     #f0f2ff;
+      --text-2:     #8890b0;
+      --text-3:     #4a5070;
+      --green:      #00e887;
+      --yellow:     #ffd166;
+      --red:        #ff6b6b;
+      --radius:     16px;
+      --radius-sm:  10px;
+    }
+
+    html, body {
+      height: 100%;
+      background: var(--bg-0);
+      color: var(--text-1);
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* ── Animated background grid ── */
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background-image:
+        linear-gradient(rgba(108,99,255,0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(108,99,255,0.04) 1px, transparent 1px);
+      background-size: 48px 48px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Glow orbs */
+    .orb {
+      position: fixed; border-radius: 50%; filter: blur(90px);
+      pointer-events: none; z-index: 0; opacity: 0.25;
+      animation: drift 12s ease-in-out infinite alternate;
+    }
+    .orb-1 { width:420px; height:420px; background:#6c63ff; top:-80px; left:-80px; }
+    .orb-2 { width:300px; height:300px; background:#00d4aa; bottom:-60px; right:-60px; animation-delay:-4s; }
+    .orb-3 { width:200px; height:200px; background:#ff6b6b; top:50%; left:50%; transform:translate(-50%,-50%); animation-delay:-8s; opacity:0.1; }
+
+    @keyframes drift {
+      from { transform: translate(0,0) scale(1); }
+      to   { transform: translate(20px, 30px) scale(1.08); }
+    }
+
+    /* ── Layout ── */
+    .shell {
+      position: relative; z-index: 1;
+      min-height: 100vh;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 24px;
+      gap: 24px;
+    }
+
+    /* ── Header ── */
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px 0 0;
+      gap: 16px;
+    }
+
+    .logo {
+      display: flex; align-items: center; gap: 12px;
+    }
+    .logo-icon {
+      width: 44px; height: 44px; border-radius: 12px;
+      background: linear-gradient(135deg, #6c63ff, #00d4aa);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 22px;
+      box-shadow: 0 0 24px rgba(108,99,255,0.4);
+    }
+    .logo-text h1 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.25rem; font-weight: 700;
+      background: linear-gradient(135deg, #f0f2ff, #8890b0);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .logo-text p {
+      font-size: 0.72rem; color: var(--text-3); letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    /* Status pill */
+    #status-pill {
+      display: flex; align-items: center; gap: 8px;
+      padding: 8px 16px; border-radius: 999px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      font-size: 0.8rem; font-weight: 500;
+      transition: all 0.4s ease;
+      backdrop-filter: blur(12px);
+    }
+    #status-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--text-3);
+      transition: background 0.4s;
+    }
+    #status-pill.connected #status-dot { background: var(--green); box-shadow: 0 0 8px var(--green); animation: pulse-dot 2s infinite; }
+    #status-pill.connected { border-color: rgba(0,232,135,0.25); }
+    #status-pill.error { border-color: rgba(255,107,107,0.3); }
+    #status-pill.error #status-dot { background: var(--red); }
+
+    @keyframes pulse-dot {
+      0%, 100% { opacity: 1; box-shadow: 0 0 6px var(--green); }
+      50%       { opacity: 0.5; box-shadow: 0 0 14px var(--green); }
+    }
+
+    /* ── Main Grid ── */
+    main {
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 820px) {
+      main { grid-template-columns: 1fr; }
+    }
+
+    /* ── Card base ── */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      backdrop-filter: blur(20px);
+      overflow: hidden;
+    }
+    .card-header {
+      padding: 16px 20px 12px;
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; gap: 10px;
+    }
+    .card-header span {
+      font-size: 0.7rem; font-weight: 600; letter-spacing: 0.1em;
+      text-transform: uppercase; color: var(--text-3);
+    }
+    .card-header .dot {
+      width: 6px; height: 6px; border-radius: 50%;
+      background: var(--accent);
+    }
+
+    /* ── Big sign hero ── */
+    .hero-card {
+      padding: 36px 28px;
+      text-align: center;
+      position: relative;
+      min-height: 280px;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      gap: 10px;
+    }
+
+    #sign-ring {
+      position: relative;
+      width: 160px; height: 160px;
+      margin-bottom: 8px;
+    }
+    #ring-svg {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      transform: rotate(-90deg);
+    }
+    #ring-bg    { fill: none; stroke: rgba(255,255,255,0.06); stroke-width: 8; }
+    #ring-fill  { fill: none; stroke: var(--accent); stroke-width: 8;
+                  stroke-dasharray: 440; stroke-dashoffset: 440;
+                  stroke-linecap: round; transition: stroke-dashoffset 0.5s ease, stroke 0.4s; }
+    #ring-inner {
+      position: absolute; inset: 0;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      gap: 2px;
+    }
+    #sign-label {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 2.6rem; font-weight: 800;
+      letter-spacing: -0.02em;
+      background: linear-gradient(135deg, #fff 0%, #a8b4ff 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      transition: all 0.3s cubic-bezier(.34,1.56,.64,1);
+      min-height: 3.5rem;
+      line-height: 1;
+    }
+    #conf-label {
+      font-size: 0.8rem; font-weight: 600; letter-spacing: 0.04em;
+      color: var(--text-2); transition: color 0.4s;
+    }
+
+    #sign-label.pop {
+      animation: pop 0.35s cubic-bezier(.34,1.56,.64,1);
+    }
+    @keyframes pop {
+      0%   { transform: scale(0.7); opacity: 0; }
+      60%  { transform: scale(1.1); }
+      100% { transform: scale(1);   opacity: 1; }
+    }
+
+    /* Status text below ring */
+    #status-text {
+      font-size: 0.88rem; color: var(--text-2); margin-top: 4px;
+      min-height: 1.4em;
+      transition: color 0.3s;
+    }
+
+    /* Sentence history */
+    #sentence-row {
+      display: flex; gap: 8px; flex-wrap: wrap;
+      justify-content: center; margin-top: 6px;
+      min-height: 36px; align-items: center;
+    }
+    .word-chip {
+      padding: 6px 14px; border-radius: 999px;
+      background: rgba(108,99,255,0.14);
+      border: 1px solid rgba(108,99,255,0.3);
+      font-size: 0.82rem; font-weight: 600; color: #a8b4ff;
+      animation: chipIn 0.3s cubic-bezier(.34,1.56,.64,1);
+    }
+    @keyframes chipIn {
+      from { transform: translateY(8px) scale(0.9); opacity: 0; }
+      to   { transform: translateY(0)   scale(1);   opacity: 1; }
+    }
+
+    /* ── Confidence bars ── */
+    .bars-card { padding: 20px; }
+    .bars-card .card-header { margin: -20px -20px 16px; padding: 14px 20px; }
+
+    .bar-row {
+      display: flex; align-items: center; gap: 10px;
+      margin-bottom: 14px;
+    }
+    .bar-row:last-child { margin-bottom: 0; }
+    .bar-name {
+      width: 68px; font-size: 0.78rem; font-weight: 600;
+      color: var(--text-2); text-transform: capitalize;
+      flex-shrink: 0; text-align: right;
+    }
+    .bar-track {
+      flex: 1; height: 10px; border-radius: 999px;
+      background: rgba(255,255,255,0.06);
+      position: relative; overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%; border-radius: 999px;
+      width: 0%; transition: width 0.45s cubic-bezier(.4,0,.2,1), background 0.4s;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+    }
+    .bar-fill.dim { background: rgba(255,255,255,0.12); }
+    .bar-pct {
+      width: 38px; font-size: 0.75rem; font-weight: 700;
+      color: var(--text-2); text-align: right; flex-shrink: 0;
+      transition: color 0.4s;
+    }
+    .bar-pct.bright { color: var(--accent2); }
+
+    /* ── Stats Panel ── */
+    .stats-card { padding: 20px; }
+    .stats-card .card-header { margin: -20px -20px 16px; padding: 14px 20px; }
+    .stats-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
+    }
+    .stat-box {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 14px 12px;
+      text-align: center;
+    }
+    .stat-val {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.5rem; font-weight: 700; color: var(--text-1);
+      line-height: 1;
+    }
+    .stat-lbl {
+      font-size: 0.67rem; font-weight: 500; letter-spacing: 0.08em;
+      text-transform: uppercase; color: var(--text-3);
+      margin-top: 4px;
+    }
+
+    /* ── History log ── */
+    .history-card { padding: 20px; }
+    .history-card .card-header { margin: -20px -20px 16px; padding: 14px 20px; }
+    #history-list {
+      display: flex; flex-direction: column; gap: 6px;
+      max-height: 160px; overflow-y: auto;
+    }
+    #history-list::-webkit-scrollbar { width: 4px; }
+    #history-list::-webkit-scrollbar-track { background: transparent; }
+    #history-list::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+    .hist-item {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 7px 10px; border-radius: 8px;
+      background: rgba(255,255,255,0.03);
+      font-size: 0.78rem;
+      animation: slideIn 0.25s ease;
+    }
+    @keyframes slideIn {
+      from { transform: translateX(-8px); opacity: 0; }
+      to   { transform: translateX(0); opacity: 1; }
+    }
+    .hist-sign { font-weight: 700; color: var(--text-1); text-transform: capitalize; }
+    .hist-conf { font-weight: 600; color: var(--accent2); font-size: 0.72rem; }
+    .hist-time { font-size: 0.68rem; color: var(--text-3); }
+
+    /* ── Footer ── */
+    footer {
+      text-align: center; padding: 16px 0 20px;
+      font-size: 0.72rem; color: var(--text-3);
+      letter-spacing: 0.04em;
+    }
+
+    /* ── No-connection overlay ── */
+    #overlay {
+      position: fixed; inset: 0; z-index: 50;
+      background: rgba(8,11,20,0.85); backdrop-filter: blur(16px);
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      gap: 16px;
+      transition: opacity 0.5s;
+    }
+    #overlay.hidden { opacity: 0; pointer-events: none; }
+    .spinner {
+      width: 48px; height: 48px; border-radius: 50%;
+      border: 3px solid rgba(108,99,255,0.2);
+      border-top-color: var(--accent);
+      animation: spin 0.9s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    #overlay h2 { font-family: 'Space Grotesk', sans-serif; font-size: 1.2rem; font-weight: 700; color: var(--text-1); }
+    #overlay p  { font-size: 0.82rem; color: var(--text-2); }
+
+    /* Ripple wave on detection */
+    @keyframes ripple {
+      0%   { box-shadow: 0 0 0 0 rgba(108,99,255,0.5); }
+      70%  { box-shadow: 0 0 0 20px rgba(108,99,255,0); }
+      100% { box-shadow: 0 0 0 0 rgba(108,99,255,0); }
+    }
+    .ripple-active { animation: ripple 0.7s ease-out; }
+  </style>
+</head>
+<body>
+
+<!-- Connection overlay -->
+<div id="overlay">
+  <div class="spinner"></div>
+  <h2>Connecting to Server…</h2>
+  <p>Make sure <code>python server.py</code> is running</p>
+</div>
+
+<!-- Ambient orbs -->
+<div class="orb orb-1"></div>
+<div class="orb orb-2"></div>
+<div class="orb orb-3"></div>
+
+<div class="shell">
+
+  <!-- Header -->
+  <header>
+    <div class="logo">
+      <div class="logo-icon">🤟</div>
+      <div class="logo-text">
+        <h1>SignSense</h1>
+        <p>Live Detection Dashboard</p>
+      </div>
+    </div>
+    <div id="status-pill">
+      <div id="status-dot"></div>
+      <span id="status-label">Connecting…</span>
+    </div>
+  </header>
+
+  <!-- Main -->
+  <main>
+
+    <!-- Left column -->
+    <div style="display:flex; flex-direction:column; gap:20px;">
+
+      <!-- Hero: current detected sign -->
+      <div class="card hero-card" id="hero-card">
+        <!-- Ring meter -->
+        <div id="sign-ring">
+          <svg id="ring-svg" viewBox="0 0 140 140">
+            <circle id="ring-bg"   cx="70" cy="70" r="60"/>
+            <circle id="ring-fill" cx="70" cy="70" r="60"/>
+          </svg>
+          <div id="ring-inner">
+            <div id="sign-label">—</div>
+            <div id="conf-label">—</div>
+          </div>
+        </div>
+
+        <div id="status-text">Waiting for capture client…</div>
+
+        <!-- Word sentence row -->
+        <div id="sentence-row"></div>
+      </div>
+
+      <!-- Stats row -->
+      <div class="card stats-card">
+        <div class="card-header">
+          <div class="dot"></div>
+          <span>Session Stats</span>
+        </div>
+        <div class="stats-grid">
+          <div class="stat-box">
+            <div class="stat-val" id="stat-detections">0</div>
+            <div class="stat-lbl">Detections</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val" id="stat-fps">—</div>
+            <div class="stat-lbl">Inferences/s</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val" id="stat-top">—</div>
+            <div class="stat-lbl">Top Sign</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val" id="stat-avg-conf">—</div>
+            <div class="stat-lbl">Avg Confidence</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Right column -->
+    <div style="display:flex; flex-direction:column; gap:20px;">
+
+      <!-- Confidence bars -->
+      <div class="card bars-card">
+        <div class="card-header">
+          <div class="dot" style="background:var(--accent2)"></div>
+          <span>Confidence per Sign</span>
+        </div>
+        <div id="bars-container">
+          <p style="color:var(--text-3);font-size:0.8rem;text-align:center;padding:12px 0;">
+            Waiting for first prediction…
+          </p>
+        </div>
+      </div>
+
+      <!-- Detection history -->
+      <div class="card history-card">
+        <div class="card-header">
+          <div class="dot" style="background:var(--yellow)"></div>
+          <span>Detection History</span>
+        </div>
+        <div id="history-list">
+          <p style="color:var(--text-3);font-size:0.78rem;text-align:center;padding:8px 0;">No detections yet</p>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <footer>
+    SignSense &mdash; Powered by MediaPipe + LSTM &mdash; Real-time sign language recognition
+  </footer>
+</div>
+
+<script>
+  // ── State ──────────────────────────────────────────────────────────────────
+  const RING_CIRCUMFERENCE = 2 * Math.PI * 60;  // r=60
+  let actions = [];
+  let barElements = {};
+  let lastSign = null;
+  let sentence = [];
+  let totalDetections = 0;
+  let confidenceSum = 0;
+  let detectionCounts = {};  // sign → count
+  let inferenceCount = 0;
+  let inferenceTimer = Date.now();
+  let fps = 0;
+
+  // ── DOM Refs ───────────────────────────────────────────────────────────────
+  const overlay    = document.getElementById('overlay');
+  const statusPill = document.getElementById('status-pill');
+  const statusDot  = document.getElementById('status-dot');
+  const statusLbl  = document.getElementById('status-label');
+  const signLabel  = document.getElementById('sign-label');
+  const confLabel  = document.getElementById('conf-label');
+  const ringFill   = document.getElementById('ring-fill');
+  const statusText = document.getElementById('status-text');
+  const sentenceRow= document.getElementById('sentence-row');
+  const barsBox    = document.getElementById('bars-container');
+  const histList   = document.getElementById('history-list');
+  const heroCard   = document.getElementById('hero-card');
+
+  const statDetections = document.getElementById('stat-detections');
+  const statFps        = document.getElementById('stat-fps');
+  const statTop        = document.getElementById('stat-top');
+  const statAvgConf    = document.getElementById('stat-avg-conf');
+
+  // ── Ring helpers ──────────────────────────────────────────────────────────
+  function setRing(conf) {
+    const offset = RING_CIRCUMFERENCE * (1 - conf);
+    ringFill.style.strokeDashoffset = offset;
+    // colour: green → cyan → accent
+    if (conf > 0.75)      ringFill.style.stroke = '#00e887';
+    else if (conf > 0.55) ringFill.style.stroke = '#00d4aa';
+    else                  ringFill.style.stroke  = '#6c63ff';
+  }
+
+  function clearRing() {
+    ringFill.style.strokeDashoffset = RING_CIRCUMFERENCE;
+    ringFill.style.stroke = '#6c63ff';
+  }
+
+  // ── Build bar elements for all actions ───────────────────────────────────
+  function buildBars(acts) {
+    barsBox.innerHTML = '';
+    barElements = {};
+    acts.forEach(a => {
+      const row = document.createElement('div');
+      row.className = 'bar-row';
+      row.innerHTML = `
+        <div class="bar-name">${a}</div>
+        <div class="bar-track"><div class="bar-fill dim" id="bf-${a}"></div></div>
+        <div class="bar-pct" id="bp-${a}">0%</div>
+      `;
+      barsBox.appendChild(row);
+      barElements[a] = {
+        fill: document.getElementById(`bf-${a}`),
+        pct:  document.getElementById(`bp-${a}`),
+      };
+    });
+  }
+
+  // ── Update bars ───────────────────────────────────────────────────────────
+  function updateBars(allProbs, topSign) {
+    Object.entries(allProbs).forEach(([sign, prob]) => {
+      if (!barElements[sign]) return;
+      const { fill, pct } = barElements[sign];
+      const isTop = sign === topSign;
+      fill.style.width = `${(prob * 100).toFixed(1)}%`;
+      fill.classList.toggle('dim', !isTop);
+      pct.textContent = `${(prob * 100).toFixed(0)}%`;
+      pct.classList.toggle('bright', isTop);
+    });
+  }
+
+  // ── Sentence chips ────────────────────────────────────────────────────────
+  function renderSentence() {
+    sentenceRow.innerHTML = '';
+    sentence.slice(-5).forEach(w => {
+      const chip = document.createElement('div');
+      chip.className = 'word-chip';
+      chip.textContent = w;
+      sentenceRow.appendChild(chip);
+    });
+  }
+
+  // ── History log ───────────────────────────────────────────────────────────
+  function addHistory(sign, conf) {
+    const p = histList.querySelector('p');
+    if (p) p.remove();
+
+    const now = new Date();
+    const ts = `${now.getHours().toString().padStart(2,'0')}:${now.getMinutes().toString().padStart(2,'0')}:${now.getSeconds().toString().padStart(2,'0')}`;
+    const item = document.createElement('div');
+    item.className = 'hist-item';
+    item.innerHTML = `
+      <span class="hist-sign">${sign}</span>
+      <span class="hist-conf">${(conf*100).toFixed(0)}%</span>
+      <span class="hist-time">${ts}</span>
+    `;
+    histList.prepend(item);
+    // Keep max 20 entries
+    const items = histList.querySelectorAll('.hist-item');
+    if (items.length > 20) items[items.length - 1].remove();
+  }
+
+  // ── Stats update ──────────────────────────────────────────────────────────
+  function updateStats(sign, conf) {
+    totalDetections++;
+    confidenceSum += conf;
+    detectionCounts[sign] = (detectionCounts[sign] || 0) + 1;
+
+    statDetections.textContent = totalDetections;
+    statAvgConf.textContent = `${((confidenceSum / totalDetections) * 100).toFixed(0)}%`;
+
+    // Top sign
+    const topEntry = Object.entries(detectionCounts).sort((a,b) => b[1]-a[1])[0];
+    if (topEntry) statTop.textContent = topEntry[0];
+  }
+
+  // FPS: count inferences/s
+  function tickFps() {
+    inferenceCount++;
+    const now = Date.now();
+    const delta = (now - inferenceTimer) / 1000;
+    if (delta >= 1) {
+      fps = Math.round(inferenceCount / delta);
+      statFps.textContent = fps;
+      inferenceCount = 0;
+      inferenceTimer = now;
+    }
+  }
+
+  // ── Handle incoming message ───────────────────────────────────────────────
+  function handleMessage(data) {
+    // Init message with action list
+    if (data.type === 'init') {
+      actions = data.actions;
+      buildBars(actions);
+      return;
+    }
+
+    tickFps();
+    const { sign, confidence, all_probs, above_threshold } = data;
+
+    if (all_probs && Object.keys(all_probs).length > 0) {
+      // Build bars if not done yet (in case init missed)
+      if (Object.keys(barElements).length === 0) {
+        buildBars(Object.keys(all_probs));
+      }
+      updateBars(all_probs, sign);
+    }
+
+    if (sign && above_threshold) {
+      // New sign popped
+      const isNew = sign !== lastSign;
+      lastSign = sign;
+
+      setRing(confidence);
+      signLabel.textContent = sign.toUpperCase();
+      confLabel.textContent = `${(confidence * 100).toFixed(0)}%`;
+
+      if (isNew) {
+        signLabel.classList.remove('pop');
+        void signLabel.offsetWidth;
+        signLabel.classList.add('pop');
+        heroCard.classList.remove('ripple-active');
+        void heroCard.offsetWidth;
+        heroCard.classList.add('ripple-active');
+
+        // Append to sentence
+        if (!sentence.length || sentence[sentence.length - 1] !== sign) {
+          sentence.push(sign);
+          if (sentence.length > 5) sentence.shift();
+          renderSentence();
+          addHistory(sign, confidence);
+          updateStats(sign, confidence);
+        }
+      }
+
+      statusText.textContent = '✅ Sign detected';
+      statusText.style.color = '#00e887';
+
+    } else {
+      // Below threshold or no sign
+      if (above_threshold === false && !sign) {
+        // Hand present but no confident prediction
+        clearRing();
+        signLabel.textContent = '…';
+        confLabel.textContent = 'Collecting';
+        statusText.textContent = 'Analysing gesture…';
+        statusText.style.color = '';
+        lastSign = null;
+      }
+    }
+  }
+
+  // ── WebSocket Connection ──────────────────────────────────────────────────
+  let ws = null;
+  let retryTimer = null;
+
+  function connect() {
+    const proto = location.protocol === 'https:' ? 'wss' : 'ws';
+    const uri = `${proto}://${location.host}/ws/display`;
+
+    ws = new WebSocket(uri);
+
+    ws.onopen = () => {
+      overlay.classList.add('hidden');
+      statusPill.className = 'connected';
+      statusLbl.textContent = 'Live';
+      statusText.textContent = 'Connected — waiting for capture client…';
+      clearTimeout(retryTimer);
+    };
+
+    ws.onmessage = e => {
+      try { handleMessage(JSON.parse(e.data)); }
+      catch(err) { console.warn('Parse error:', err); }
+    };
+
+    ws.onclose = ws.onerror = () => {
+      overlay.classList.remove('hidden');
+      statusPill.className = 'error';
+      statusLbl.textContent = 'Disconnected';
+      clearRing();
+      signLabel.textContent = '—';
+      confLabel.textContent = '—';
+      statusText.textContent = 'Connection lost — retrying…';
+      retryTimer = setTimeout(connect, 3000);
+    };
+
+    // Keepalive
+    setInterval(() => { if (ws && ws.readyState === WebSocket.OPEN) ws.send('ping'); }, 10000);
+  }
+
+  connect();
+</script>
+</body>
+</html>

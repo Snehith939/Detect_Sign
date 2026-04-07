@@ -1,4 +1,4 @@
-tensorflow
+tensorflow==2.13.1
 mediapipe
 opencv-python
 numpy
@@ -6,3 +6,6 @@ matplotlib
 scikit-learn
 pandas
 yt-dlp
+fastapi
+uvicorn[standard]
+websockets

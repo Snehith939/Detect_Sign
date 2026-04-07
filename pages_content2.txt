@@ -1,0 +1,84 @@
+﻿Total pages: 41
+
+=== PAGE 25 (index 24) ===
+  [732] '15'
+  [52] 'the webcam. Supporting actors include external datasets and hardware devices such as the \nwebcam its'
+  [90] 'The sequence perspective is especially useful for explaining runtime behavior. In the live \nrecognit'
+  [463] 'Figure 4.3 UML Interaction Overview'
+  [539] '4.3.2 Sequence Diagram'
+  [567] 'Sequence diagram shows the order of interactions between system components over time. \nHere, it expl'
+
+=== PAGE 26 (index 25) ===
+  [732] '16'
+  [463] 'Figure 4.2.2 Sequence Diagram'
+  [521] '4.3.3 Use Case Diagram'
+  [549] 'Use case diagram shows what the system does from the userÆs perspective. In this project, \nit covers'
+
+=== PAGE 27 (index 26) ===
+  [732] '17'
+  [298] 'Figure 4.2.3 Usecase Diagram'
+  [350] '4.3.4 Architecture Diagram'
+  [378] 'Architecture diagram shows the high-level structure of the system and how modules are \nconnected. Fo'
+  [452] 'Figure 4.2.4 Architecture Diagram'
+
+=== PAGE 28 (index 27) ===
+  [732] '18'
+  [79] '4.4 Technology Stack'
+  [107] 'The project supports multiple data paths. The webcam path is useful when the developer \nwants to cre'
+  [209] 'The distinction between Raw_Dataset and MP_Data is important. Raw_Dataset holds the \noriginal files,'
+  [295] 'The technology stack includes Python, MediaPipe, OpenCV, TensorFlow/Keras, NumPy, \nscikit-learn, Pan'
+  [382] 'The repository indicates that the currently bundled trained artifact corresponds to five \nclasses, w'
+  [484] 'Table 4.2 Dataset Sources Used in the Project'
+  [504] 'Dataset Path \nRole in the Project'
+  [531] 'Webcam collection \nCreate custom sign examples directly through'
+  [547] 'OpenCV capture'
+  [574] 'WLASL selective download \nImport required glosses without downloading the full'
+  [590] 'dataset'
+  [617] 'ASL Citizen filtering \nExtract selected videos using CSV metadata'
+  [643] 'Raw_Dataset \nIntermediate storage for raw images and videos'
+  [670] 'MP_Data \nProcessed keypoint sequences used for training and'
+  [686] 'evaluation'
+
+=== PAGE 29 (index 28) ===
+  [732] '19'
+  [69] 'Table 4.3 Technology Stack Summary'
+  [89] 'Technology \nUsage'
+  [116] 'Python \nMain language for the full project pipeline'
+  [143] 'MediaPipe Holistic \nPose and hand landmark extraction'
+  [170] 'OpenCV \nVideo input, visualization, and overlays'
+  [196] 'TensorFlow / Keras \nSequence model training and inference'
+  [223] 'NumPy \nSequence storage and numerical operations'
+  [250] 'Scikit-learn \nTrain-test split and class balancing support'
+  [277] 'Pandas \nMetadata filtering for ASL Citizen'
+  [304] 'yt-dlp \nDownload selected WLASL videos'
+
+=== PAGE 30 (index 29) ===
+  [732] '20'
+  [50] 'CHAPTER-5'
+  [81] 'IMPLEMENTATION & TESTING'
+  [113] '5.1 Implementation'
+  [141] 'The implementation strategy of the project is script based, with each script focusing on one \ndistin'
+  [243] 'The collect_data.py script is responsible for recording custom sign examples. It provides a \nmenu of'
+  [329] 'The process_dataset.py script provides the preprocessing bridge between raw media and \ntraining-read'
+  [432] 'The train_lstm.py script implements the model-development stage. It automatically detects \navailable'
+  [518] 'The predict_realtime.py script is the deployment implementation. It loads class labels and \na traine'
+
+=== PAGE 31 (index 30) ===
+  [732] '21'
+  [50] 'Table 5.1 Main Scripts and Their Roles'
+  [70] 'Script \nPrimary Role'
+  [97] 'verify_install.py \nValidate dependency availability'
+  [124] 'collect_data.py \nCapture webcam sign sequences'
+  [151] 'download_wlasl.py \nDownload selected WLASL gloss videos'
+  [178] 'filter_asl_citizen.py \nFilter ASL Citizen clips by gloss'
+  [205] 'process_dataset.py \nConvert raw media into landmark sequences'
+  [525] 'Figure 5.1 Realtime Output Mock Based on the Implemented UI'
+  [574] '5.2 System Testing and Validation'
+  [602] 'Testing and validation in this project are distributed across several stages. The first stage is \nde'
+
+=== PAGE 32 (index 31) ===
+  [732] '22'
+  [50] 'The second stage is dataset-quality validation. The analyze_data.py script examines stored \nsequence'
+  [152] 'The third stage is model validation. The training script uses a train-test split with class \nbalanci'
+  [254] 'The fourth stage is live functional testing. In a real-time recognition system, a classifier \nmust d'
+  [372] 'Overall, the repository demonstrates a thoughtful validation philosophy even though final \nsaved rep'
